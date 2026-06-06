@@ -120,21 +120,27 @@ kbd {
   align-items: center;
 }
 
-#overlay-title {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: 4px;
-  color: #e57373;
-}
-
 #overlay-score {
   font-family: 'Courier New', Courier, monospace;
   font-size: 14px;
   color: #7aa2f7;
 }
 
-#restart-btn {
-  margin-top: 8px;
+/* ---- Overlay titles ---- */
+#overlay-title,
+#overlay-title-gameover {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #e57373;
+}
+
+/* ---- Overlay buttons ---- */
+#restart-btn,
+#resume-btn,
+#pause-restart-btn,
+#controls-btn {
+  margin-top: 4px;
   background: #7aa2f7;
   color: #0f0f17;
   border: none;
@@ -145,8 +151,89 @@ kbd {
   cursor: pointer;
   letter-spacing: 1px;
   transition: background 0.15s;
+  width: 200px;
 }
 
-#restart-btn:hover {
+#restart-btn:hover,
+#resume-btn:hover,
+#pause-restart-btn:hover {
   background: #9bbdff;
+}
+
+#controls-btn {
+  background: #22223a;
+  color: #aaa;
+  border: 1px solid #3a3a5a;
+}
+
+#controls-btn:hover {
+  background: #2e2e50;
+  color: #e0e0e0;
+}
+
+/* ---- Pause menu ---- */
+#pause-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#gameover-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- Level select row ---- */
+.level-select-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.level-select-row label {
+  font-size: 12px;
+  color: #888;
+  letter-spacing: 1px;
+}
+
+#start-level-select {
+  background: #22223a;
+  color: #e0e0e0;
+  border: 1px solid #3a3a5a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#start-level-select:focus {
+  outline: 1px solid #7aa2f7;
+}
+
+/* ---- In-overlay controls list ---- */
+#controls-list {
+  background: #1a1a25;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin-top: 4px;
+}
+
+#controls-list ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#controls-list li {
+  font-size: 12px;
+  color: #888;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
