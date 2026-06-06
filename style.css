@@ -150,3 +150,54 @@ kbd {
 #restart-btn:hover {
   background: #9bbdff;
 }
+
+/* ---- Theme body classes ---- */
+body.theme-neon {
+  background: #000000;
+}
+
+body.theme-pastel {
+  background: #0f0f17;
+}
+
+body.theme-pixel {
+  background: #0f0f17;
+}
+
+body.theme-retro {
+  background: #0f0f17;
+}
+
+/* ---- Theme selector ---- */
+.theme-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.theme-btn {
+  background: #22223a;
+  color: #aaa;
+  border: 1px solid #3a3a5a;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  letter-spacing: 1px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.theme-btn:hover {
+  background: #2e2e50;
+  color: #ccc;
+  border-color: #5a5a8a;
+}
+
+.theme-btn.active {
+  background: #7aa2f7;
+  color: #0f0f17;
+  border-color: #7aa2f7;
+  font-weight: 700;
+}

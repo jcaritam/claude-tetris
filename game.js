@@ -4,16 +4,172 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#7986cb', // J - indigo
-  '#ffb74d', // L - orange
-];
+// ---------------------------------------------------------------------------
+// Theme definitions
+// ---------------------------------------------------------------------------
+
+function drawBlockRetro(context, x, y, colorIndex, size, alpha, colors) {
+  if (!colorIndex) return;
+  const color = colors[colorIndex];
+  context.globalAlpha = alpha ?? 1;
+  context.fillStyle = color;
+  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  context.globalAlpha = 1;
+}
+
+function drawBlockNeon(context, x, y, colorIndex, size, alpha, colors) {
+  if (!colorIndex) return;
+  const color = colors[colorIndex];
+  context.globalAlpha = alpha ?? 1;
+  context.shadowBlur = 10;
+  context.shadowColor = color;
+  context.fillStyle = color;
+  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+  context.shadowBlur = 0;
+  context.shadowColor = 'transparent';
+  context.fillStyle = 'rgba(255,255,255,0.15)';
+  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  context.globalAlpha = 1;
+}
+
+function drawBlockPastel(context, x, y, colorIndex, size, alpha, colors) {
+  if (!colorIndex) return;
+  const color = colors[colorIndex];
+  const inset = 3;
+  context.globalAlpha = alpha ?? 1;
+  context.fillStyle = color;
+  context.fillRect(
+    x * size + 1 + inset,
+    y * size + 1 + inset,
+    size - 2 - inset * 2,
+    size - 2 - inset * 2
+  );
+  context.fillStyle = 'rgba(255,255,255,0.18)';
+  context.fillRect(
+    x * size + 1 + inset,
+    y * size + 1 + inset,
+    size - 2 - inset * 2,
+    4
+  );
+  context.globalAlpha = 1;
+}
+
+function drawBlockPixel(context, x, y, colorIndex, size, alpha, colors) {
+  if (!colorIndex) return;
+  const color = colors[colorIndex];
+  context.globalAlpha = alpha ?? 1;
+  context.fillStyle = color;
+  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  // Pixel dot pattern: 2x2 dots in a grid
+  const dotSize = 3;
+  const gap = 6;
+  context.fillStyle = 'rgba(255,255,255,0.18)';
+  for (let dy = gap; dy < size - 4; dy += gap) {
+    for (let dx = gap; dx < size - 4; dx += gap) {
+      context.fillRect(x * size + dx, y * size + dy, dotSize, dotSize);
+    }
+  }
+  context.globalAlpha = 1;
+}
+
+const THEMES = {
+  retro: {
+    name: 'Retro',
+    colors: [
+      null,
+      '#4dd0e1',
+      '#ffd54f',
+      '#ba68c8',
+      '#81c784',
+      '#e57373',
+      '#7986cb',
+      '#ffb74d',
+    ],
+    boardBg: '#1a1a25',
+    gridColor: '#22222e',
+    bodyClass: 'theme-retro',
+    drawBlock: drawBlockRetro,
+  },
+  neon: {
+    name: 'Neon',
+    colors: [
+      null,
+      '#00f7ff',
+      '#ffe600',
+      '#df00ff',
+      '#00ff88',
+      '#ff2244',
+      '#4455ff',
+      '#ff9900',
+    ],
+    boardBg: '#000000',
+    gridColor: '#111111',
+    bodyClass: 'theme-neon',
+    drawBlock: drawBlockNeon,
+  },
+  pastel: {
+    name: 'Pastel',
+    colors: [
+      null,
+      '#a8d8ea',
+      '#fce4a8',
+      '#d5a8d4',
+      '#b5d5b5',
+      '#f0b8b8',
+      '#b8c0e8',
+      '#f5cba7',
+    ],
+    boardBg: '#1a1a25',
+    gridColor: '#2a2a2a',
+    bodyClass: 'theme-pastel',
+    drawBlock: drawBlockPastel,
+  },
+  pixel: {
+    name: 'Pixel art',
+    colors: [
+      null,
+      '#4dd0e1',
+      '#ffd54f',
+      '#ba68c8',
+      '#81c784',
+      '#e57373',
+      '#7986cb',
+      '#ffb74d',
+    ],
+    boardBg: '#1a1a25',
+    gridColor: '#22222e',
+    bodyClass: 'theme-pixel',
+    drawBlock: drawBlockPixel,
+  },
+};
+
+let activeTheme = THEMES.retro;
+
+// ---------------------------------------------------------------------------
+// Theme switcher
+// ---------------------------------------------------------------------------
+
+function setTheme(key) {
+  const theme = THEMES[key];
+  if (!theme) return;
+  activeTheme = theme;
+  // Apply body class for page-level background
+  document.body.className = theme.bodyClass;
+  // Persist preference
+  localStorage.setItem('tetris.theme', key);
+  // Update active state on buttons
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === key);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Game constants & state
+// ---------------------------------------------------------------------------
 
 const PIECES = [
   null,
@@ -41,6 +197,10 @@ const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+
+// ---------------------------------------------------------------------------
+// Board logic
+// ---------------------------------------------------------------------------
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -156,20 +316,12 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
-function drawBlock(context, x, y, colorIndex, size, alpha) {
-  if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
-}
+// ---------------------------------------------------------------------------
+// Drawing
+// ---------------------------------------------------------------------------
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = activeTheme.gridColor;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -186,37 +338,43 @@ function drawGrid() {
 }
 
 function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = activeTheme.boardBg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawGrid();
 
   // board
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++)
-      drawBlock(ctx, c, r, board[r][c], BLOCK);
+      activeTheme.drawBlock(ctx, c, r, board[r][c], BLOCK, 1, activeTheme.colors);
 
   // ghost
   const gy = ghostY();
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
       if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
+        activeTheme.drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2, activeTheme.colors);
 
   // current piece
   for (let r = 0; r < current.shape.length; r++)
     for (let c = 0; c < current.shape[r].length; c++)
-      drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK);
+      activeTheme.drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK, 1, activeTheme.colors);
 }
 
 function drawNext() {
   const NB = 30;
-  nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  nextCtx.fillStyle = activeTheme.boardBg;
+  nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
   const shape = next.shape;
   const offX = Math.floor((4 - shape[0].length) / 2);
   const offY = Math.floor((4 - shape.length) / 2);
   for (let r = 0; r < shape.length; r++)
     for (let c = 0; c < shape[r].length; c++)
-      drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
+      activeTheme.drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB, 1, activeTheme.colors);
 }
+
+// ---------------------------------------------------------------------------
+// Game lifecycle
+// ---------------------------------------------------------------------------
 
 function endGame() {
   gameOver = true;
@@ -274,6 +432,10 @@ function init() {
   animId = requestAnimationFrame(loop);
 }
 
+// ---------------------------------------------------------------------------
+// Input handling
+// ---------------------------------------------------------------------------
+
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
@@ -300,5 +462,21 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// Wire up theme buttons
+document.querySelectorAll('.theme-btn').forEach(btn => {
+  btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+});
+
+// ---------------------------------------------------------------------------
+// Startup: restore persisted theme, then init game
+// ---------------------------------------------------------------------------
+
+const savedTheme = localStorage.getItem('tetris.theme');
+if (savedTheme && THEMES[savedTheme]) {
+  setTheme(savedTheme);
+} else {
+  setTheme('retro');
+}
 
 init();
